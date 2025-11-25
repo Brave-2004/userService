@@ -1,14 +1,23 @@
 package service;
 
-import dto.UserDto;
+import dto.CreateUserRequest;
+import dto.UpdateUserRequest;
+import model.User;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface UserService {
-    List<UserDto> readAll();
-    UserDto registration();
-    UserDto findById(UUID id);
-    UserDto update(UUID id,UserDto userDto);
-    void delete(UUID id);
+
+    List<User> getAllUsers();
+
+    User getUserById(UUID id);
+
+    User getUserByKeycloakId(String keycloakId);
+
+    User createUser(String keycloakId, CreateUserRequest req);
+
+    User updateUser(UUID id, UpdateUserRequest req);
+
+    void deleteUser(UUID id);
 }

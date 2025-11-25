@@ -6,16 +6,22 @@ import lombok.NoArgsConstructor;
 import unum.StatusEnum;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
+
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Data
 public class UserDto {
-    private String userName;
+    private UUID id;
+    private String keycloakId;
     private String email;
     private String phoneNumber;
     private String firstName;
     private String lastName;
     private String passport;
+    private LocalDate birthDate;  // <-- добавлено
     private StatusEnum status;
+    private Instant createdAt;
+    private Instant updatedAt;
 }
