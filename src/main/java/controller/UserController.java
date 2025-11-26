@@ -1,14 +1,59 @@
 package controller;
 
-import lombok.RequiredArgsConstructor;
+import dto.CreateUserRequest;
+import dto.UpdateUserRequest;
+import dto.UserDto;
+import mapper.UserMapper;
+import model.User;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+import service.UserService;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
-@RequiredArgsConstructor
+@RequestMapping("/api/users")
 public class UserController {
-    void get(@AuthenticationPrincipal UserDetails userDetails){
 
-    };
+    private final UserService userService;
+
+    public UserController(UserService userService) { this.userService = userService; }
+
+    @GetMapping("/me")
+    public UserDto getCurrentUser(@AuthenticationPrincipal Jwt jwt) {
+        System.out.println("getCurrentUser");
+        String keycloakId = jwt.getSubject();
+        User user = userService.getUserByKeycloakId(keycloakId);
+        return UserMapper.toDto(user);
+    }
+
+    @GetMapping("/admin/all")
+    @PreAuthorize("hasRole('admin')")
+    public List<UserDto> getAllUsers() {
+        return userService.getAllUsers().stream().map(UserMapper::toDto).collect(Collectors.toList());
+    }
+
+    @PostMapping
+    @PreAuthorize("isAuthenticated()")
+    public UserDto createUser(@AuthenticationPrincipal Jwt jwt,
+                              @RequestBody CreateUserRequest req) {
+        String keycloakId = jwt.getSubject();
+        User user = userService.createUser(keycloakId, req);
+        return UserMapper.toDto(user);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('admin') or #id.toString() == authentication.principal.subject")
+    public UserDto updateUser(@PathVariable UUID id, @RequestBody UpdateUserRequest req) {
+        User user = userService.updateUser(id, req);
+        return UserMapper.toDto(user);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('admin')")
+    public void deleteUser(@PathVariable UUID id) { userService.deleteUser(id); }
 }
