@@ -1,24 +1,24 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/usersdb
-    username: postgres
-    password: postgres
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db:5432/usersdb}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:0926}
+    driver-class-name: org.postgresql.Driver
+
   jpa:
     hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        format_sql: true
-  jackson:
-    serialization:
-      write-dates-as-timestamps: false
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    show-sql: true
 
-server:
-  port: 8080
-
-# OAuth2 Resource Server config (Keycloak)
   security:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/realms/demo-realm
+          # Issuer URI from Keycloak
+          issuer-uri: http://keycloak:8080/realms/master
+
+  main:
+    allow-bean-definition-overriding: true
+
+server:
+  port: 8080

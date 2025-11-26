@@ -25,6 +25,7 @@ public class UserController {
 
     @GetMapping("/me")
     public UserDto getCurrentUser(@AuthenticationPrincipal Jwt jwt) {
+        System.out.println("getCurrentUser");
         String keycloakId = jwt.getSubject();
         User user = userService.getUserByKeycloakId(keycloakId);
         return UserMapper.toDto(user);
